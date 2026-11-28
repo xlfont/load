@@ -283,7 +283,7 @@
         bar = progressBar(2 * ttfs.length + 2, "converting");
         bar.tick();
         _ = function(){
-          var file, ttfbuf;
+          var file, ttfbuf, woff;
           if (!ttfs || !ttfs.length) {
             bar.tick();
             return res(data);
@@ -293,7 +293,14 @@
             return _();
           }
           ttfbuf = fs.readFileSync(file);
-          return fs.writeFile(file.replace(/\.ttf$/, '.woff'), ttf2woff(new Uint8Array(ttfbuf)).buffer, function(){
+          woff = ttf2woff(new Uint8Array(ttfbuf));
+          woff = ArrayBuffer.isView(woff)
+            ? woff
+            : woff.buffer;
+          if (woff instanceof ArrayBuffer) {
+            woff = Buffer.from(woff);
+          }
+          return fs.writeFile(file.replace(/\.ttf$/, '.woff'), woff, function(){
             bar.tick();
             return fs.writeFile(file.replace(/\.ttf$/, '.woff2'), ttf2woff2(ttfbuf), function(){
               bar.tick();

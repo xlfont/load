@@ -1,5 +1,12 @@
 # Change Logs
 
+## v2.1.8
+
+ - fix bug: optional peer dependencies ranges are too narrow, causing `ERESOLVE` when installed in a project with other versions of them ( e.g., `yargs` 17, `fs-extra` 11 ).
+   - widen ranges: `fs-extra` >= 9.1.0, `ttf2woff` >= 2.0.2, `ttf2woff2` >= 7, `yargs` 16 or 17 ( 18 is ESM only ).
+ - support `ttf2woff` 3.x ( returns Uint8Array instead of `{buffer}` ).
+
+
 ## v2.1.7
 
  - upgrade `ttf2woff2` ( 4.x -> 8.x ) to fix vulnerabilities in its `node-gyp` -> `tar` dependency chain.

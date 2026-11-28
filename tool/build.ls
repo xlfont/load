@@ -175,7 +175,11 @@ ttf-to-woff2s = (data) -> new Promise (res, rej) ->
       file = ttfs.splice 0, 1 .0
       if !file => return _!
       ttfbuf = fs.read-file-sync file
-      <- fs.write-file file.replace(/\.ttf$/, '.woff'), ttf2woff(new Uint8Array(ttfbuf)).buffer, _
+      # ttf2woff 2.x returns `{buffer}`, 3.x returns Uint8Array
+      woff = ttf2woff(new Uint8Array(ttfbuf))
+      woff = if ArrayBuffer.isView(woff) => woff else woff.buffer
+      if woff instanceof ArrayBuffer => woff = Buffer.from woff
+      <- fs.write-file file.replace(/\.ttf$/, '.woff'), woff, _
       bar.tick!
       <- fs.write-file file.replace(/\.ttf$/, '.woff2'), ttf2woff2(ttfbuf), _
       bar.tick!

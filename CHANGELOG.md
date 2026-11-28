@@ -1,5 +1,15 @@
 # Change Logs
 
+## v2.1.7
+
+ - upgrade `ttf2woff2` ( 4.x -> 8.x ) to fix vulnerabilities in its `node-gyp` -> `tar` dependency chain.
+   - `ttf2woff2` is now an ES module, loaded via `require(esm)`: `xfl` cli requires node >= 20.19 / 22.12.
+ - move cli ( `xfl`, `xfl-meta` ) dependencies to optional `peerDependencies`, so they are no longer installed along with the browser library.
+   - `@plotdb/colors`, `fs-extra`, `progress`, `ttf2woff`, `ttf2woff2`, `yargs`
+   - cli checks them before running, and prints the command to install them ( or run via `npx -p` ) if missing.
+ - move `@plotdb/guides` to `devDependencies`.
+
+
 ## v2.1.6
 
  - fix bug: unhandled rejection when font failed to load, due to uncaught `init` call in xlfont constructor.

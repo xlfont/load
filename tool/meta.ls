@@ -1,3 +1,4 @@
+require \./deps.js
 require! <[fs path @plotdb/colors yargs @plotdb/opentype.js]>
 
 lib = path.dirname fs.realpathSync __filename

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 (function(){
   var fs, path, colors, yargs, opentype, lib, allRanges, argv, file, all, multiline;
+  require('./deps.js');
   fs = require('fs');
   path = require('path');
   colors = require('@plotdb/colors');

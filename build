@@ -17,6 +17,8 @@ echo -n "(function() { var xlfWorkerCode = '`cat dist/worker.min.js`'; " > dist/
 echo "}());" >> dist/index.js
 ./node_modules/.bin/uglifyjs dist/index.js -m -c > dist/index.min.js
 
+echo "building deps.ls -> bin/deps.js ..."
+./node_modules/.bin/lsc -cp --no-header tool/deps.ls > bin/deps.js
 echo "building build.ls -> bin/build.js ..."
 echo "#!/usr/bin/env node" > ./bin/build.js
 ./node_modules/.bin/lsc -cp --no-header tool/build.ls >> bin/build.js

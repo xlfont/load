@@ -1,4 +1,7 @@
-require! <[fs path fs-extra @plotdb/opentype.js yargs path @plotdb/colors progress ttf2woff2 ttf2woff]>
+require \./deps.js
+require! <[fs path fs-extra @plotdb/opentype.js yargs path @plotdb/colors progress ttf2woff]>
+# ttf2woff2 >= 7 is an ES module ( default export ); require(esm) needs node >= 20.19 / 22.12
+ttf2woff2 = let m = require(\ttf2woff2) => m.default or m
 
 argv = yargs
   .usage "usage: npx xfl font-dir [-o output-dir] [-c major-subset-size] [-s subset-size]"

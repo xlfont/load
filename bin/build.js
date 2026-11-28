@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 (function(){
-  var fs, path, fsExtra, opentype, yargs, colors, progress, ttf2woff2, ttf2woff, argv, libdir, commonRanges, commonSize, setSize, fontDir, outDir, defaultFrequencyFile, progressBar, fontFileFinder, wordFrequency, codeInFont, files, wordlist, wordfreq, iterateCodes, ttfToWoff2s, processFont, processFonts;
+  var fs, path, fsExtra, opentype, yargs, colors, progress, ttf2woff, ttf2woff2, argv, libdir, commonRanges, commonSize, setSize, fontDir, outDir, defaultFrequencyFile, progressBar, fontFileFinder, wordFrequency, codeInFont, files, wordlist, wordfreq, iterateCodes, ttfToWoff2s, processFont, processFonts;
+  require('./deps.js');
   fs = require('fs');
   path = require('path');
   fsExtra = require('fs-extra');
@@ -9,8 +10,10 @@
   path = require('path');
   colors = require('@plotdb/colors');
   progress = require('progress');
-  ttf2woff2 = require('ttf2woff2');
   ttf2woff = require('ttf2woff');
+  ttf2woff2 = (function(m){
+    return m['default'] || m;
+  }.call(this, require('ttf2woff2')));
   argv = yargs.usage("usage: npx xfl font-dir [-o output-dir] [-c major-subset-size] [-s subset-size]").option('output', {
     alias: 'o',
     description: "output directory. default `output`",

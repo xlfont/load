@@ -19,6 +19,13 @@ This is a javascript project based on nodeJS / npm. After installing node / npm,
 
 use `npx xfl` to subset fonts with `xfl`:
 
+`xfl` and `xfl-meta` dependencies are optional peer dependencies ( not installed along with the library ), install them first:
+
+    npm i -D @plotdb/colors@^0.0.3 fs-extra@^9.1.0 progress@^2.0.3 ttf2woff@^2.0.2 ttf2woff2@^8.0.1 yargs@^16.2.0
+
+running `xfl` without them prints the exact command to install, or to run via `npx -p` without installing. node >= 20.19 / 22.12 is required.
+
+
     npx xfl font-dir [o output-dir] [-f word-frequency-csv] [-c major-subset-size] [-s subset-size]
 
 

@@ -128,14 +128,11 @@
     });
   };
   files = fontFileFinder(fontDir);
-  files = files.filter(function(it){
-    return !/NotoSerifCJKtc-Black|SoukouMincho/.exec(it);
-  });
   wordlist = wordFrequency();
   wordfreq = Object.fromEntries(wordlist);
   iterateCodes = function(data){
     return new Promise(function(res, rej){
-      var font, count, i$, to$, i, code, k, v, glyphs, notdef, ref$, glyph, unicodes, list, res$, hash, bar, _;
+      var font, count, i$, to$, i, code, k, v, glyphs, notdef, ref$, glyph, unicodes, list, res$, bar, _;
       font = data.otfont;
       count = 0;
       for (i$ = 0, to$ = data.list.length; i$ < to$; ++i$) {
@@ -180,18 +177,35 @@
         });
       }
       list = res$;
-      hash = {};
       list.map(function(item){
+        var ref$, seen, codes, g;
+        ref$ = [new Set(), {}], seen = ref$[0], codes = ref$[1];
         item.glyphs = item.glyphs.filter(function(it){
-          var v;
-          v = hash[it.unicode] = (hash[it.unicode] || 0) + 1;
-          return v < 2;
+          if (seen.has(it) || (it !== notdef && codes[it.unicode])) {
+            return false;
+          }
+          seen.add(it);
+          if (it !== notdef) {
+            codes[it.unicode] = true;
+          }
+          return true;
         });
-        return item.codes = item.glyphs.map(function(it){
+        item.codes = item.glyphs.map(function(it){
           return it.unicode;
         }).filter(function(it){
           return it;
         });
+        if (!item.glyphs.find(function(it){
+          return it.unicode > 0xffff;
+        }) && (g = item.glyphs.find(function(it){
+          return (it.unicodes || []).find(function(it){
+            return it > 0xffff;
+          });
+        }))) {
+          return g.unicode = g.unicodes.find(function(it){
+            return it > 0xffff;
+          });
+        }
       });
       data.bar = bar = progressBar(list.length + 1, "subsetting");
       bar.tick();
@@ -446,7 +460,7 @@
           count = count + 1;
           console.log((" * Process " + file + " ( " + count + "/" + total + " ) ").cyan);
           return processFont(file).then(function(){
-            data.passed.push(fil);
+            data.passed.push(file);
             return _();
           })['catch'](function(){
             data.failed.push(file);

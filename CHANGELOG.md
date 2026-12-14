@@ -1,5 +1,14 @@
 # Change Logs
 
+## v2.1.9
+
+ - fix bug: characters missing from split fonts ( `xfl` ).
+   - glyph dedup was shared by all subsets, so `.notdef` was dropped from every subset but the first; the first real glyph then became glyph 0 and that character could not be shown. dedup within each subset and always keep `.notdef`.
+   - a glyph used by both a BMP code and a supplementary code ( e.g. U+2EA9 / U+248E9 ) lost the supplementary code when no other glyph in the subset was above U+FFFF, since opentype.js only writes cmap format 12 then. use the supplementary code as the glyph's `unicode` in this case.
+ - fix bug: fonts that were processed successfully were not added to the passed list ( typo `fil` ).
+ - no longer skip `NotoSerifCJKtc-Black` and `SoukouMincho`, which failed only because of the notdef bug above.
+
+
 ## v2.1.8
 
  - fix bug: optional peer dependencies ranges are too narrow, causing `ERESOLVE` when installed in a project with other versions of them ( e.g., `yargs` 17, `fs-extra` 11 ).

@@ -79,7 +79,6 @@ code-in-font = (font) -> new Promise (res, rej) ->
     res ret
 
 files = font-file-finder font-dir
-files = files.filter -> !/NotoSerifCJKtc-Black|SoukouMincho/.exec(it)
 
 wordlist = word-frequency!
 wordfreq = Object.fromEntries wordlist
@@ -113,12 +112,22 @@ iterate-codes = (data) -> new Promise (res, rej) ->
 
   # dedup to prevent `OTS parsing error: cmap: Failed to parse table`
   # described in https://stackoverflow.com/questions/56866897/
-  hash = {}
+  # dedup within each subset only ( a glyph with several unicodes may be pushed twice into the same subset ).
+  # notdef has no unicode and must stay as glyph 0 in every subset: a hash shared by all subsets dropped notdef
+  # from every subset but the first, so the first real glyph became glyph 0 and that character went missing.
   list.map (item) ->
+    [seen, codes] = [new Set!, {}]
     item.glyphs = item.glyphs.filter ->
-      v = hash[it.unicode] = (hash[it.unicode] or 0) + 1
-      return v < 2
+      if seen.has(it) or (it != notdef and codes[it.unicode]) => return false
+      seen.add it
+      if it != notdef => codes[it.unicode] = true
+      return true
     item.codes = item.glyphs.map(-> it.unicode).filter(->it)
+    # opentype.js writes cmap format 12 ( codes > 0xFFFF ) only if some glyph's `unicode` is > 0xFFFF, but codes come from
+    # `unicodes`: a glyph shared by a BMP code and a supplementary code ( e.g. U+2EA9 / U+248E9 ) loses the latter
+    # if no other glyph in the subset needs format 12. use its supplementary code as `unicode` to get format 12 written.
+    if !item.glyphs.find(-> it.unicode > 0xffff) and (g = item.glyphs.find(-> (it.unicodes or []).find(-> it > 0xffff))) =>
+      g.unicode = g.unicodes.find(-> it > 0xffff)
   data.bar = bar = progress-bar(list.length + 1, "subsetting")
   bar.tick!
   fs-extra.ensure-dir-sync path.join(out-dir, data.basename)
@@ -258,7 +267,7 @@ process-fonts = (files) -> new Promise (res, rej) ->
       console.log " * Process #file ( #count/#total ) ".cyan
       process-font file
         .then ->
-          data.passed.push fil
+          data.passed.push file
           _!
         .catch ->
           data.failed.push file
